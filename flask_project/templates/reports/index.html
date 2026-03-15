@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}报表中心 - 项目管理系统{% endblock %}
+{% block page_title %}报表中心{% endblock %}
+
+{% block content %}
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+    <!-- 周工作量报表 -->
+    <a href="{{ url_for('reports.weekly') }}" class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-calendar-week text-2xl text-blue-600"></i>
+            </div>
+            <i class="fas fa-arrow-right text-gray-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">周工作量报表</h3>
+        <p class="text-gray-500 text-sm">查看每周员工工作量统计和项目分布情况</p>
+    </a>
+    
+    <!-- 月工作量报表 -->
+    <a href="{{ url_for('reports.monthly') }}" class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-calendar-alt text-2xl text-green-600"></i>
+            </div>
+            <i class="fas fa-arrow-right text-gray-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">月工作量报表</h3>
+        <p class="text-gray-500 text-sm">按月统计员工工作量、项目投入情况</p>
+    </a>
+    
+    <!-- 项目工作量统计 -->
+    <a href="{{ url_for('reports.project_workload') }}" class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-chart-bar text-2xl text-purple-600"></i>
+            </div>
+            <i class="fas fa-arrow-right text-gray-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">项目工作量统计</h3>
+        <p class="text-gray-500 text-sm">按项目统计工时投入和人员参与情况</p>
+    </a>
+    
+    <!-- 员工业绩报表 -->
+    <a href="{{ url_for('reports.employee_performance') }}" class="bg-white rounded-xl shadow-sm p-6 hover:shadow-md transition">
+        <div class="flex items-center justify-between mb-4">
+            <div class="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-chart-line text-2xl text-orange-600"></i>
+            </div>
+            <i class="fas fa-arrow-right text-gray-400"></i>
+        </div>
+        <h3 class="text-lg font-semibold text-gray-800 mb-2">员工业绩报表</h3>
+        <p class="text-gray-500 text-sm">统计员工业绩排名和工作量趋势</p>
+    </a>
+</div>
+{% endblock %}

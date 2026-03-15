@@ -1,0 +1,581 @@
+@startuml 报工系统数据库UML类图
+
+!define table(x) class x << (T,#FFAAAA) >>
+!define primary_key(x) <u>x</u>
+!define foreign_key(x) #x#
+
+skinparam class {
+    BackgroundColor White
+    ArrowColor #333333
+    BorderColor #333333
+}
+
+skinparam package {
+    BackgroundColor #FEFEFE
+    BorderColor #666666
+}
+
+' ==================== 用户管理 ====================
+package "用户管理" {
+    table(sys_user) {
+        primary_key(id): varchar(32)
+        --
+        username: varchar(100)
+        realname: varchar(100)
+        password: varchar(255)
+        salt: varchar(45)
+        email: varchar(45)
+        phone: varchar(45)
+        org_code: varchar(64)
+        work_no: varchar(100)
+        post: varchar(100)
+        status: tinyint
+        cost: decimal(6,2)
+        type: varchar(10)
+    }
+}
+
+' ==================== 客户管理(CRM) ====================
+package "客户管理" {
+    table(oss_customer) {
+        primary_key(id): varchar(50)
+        --
+        name: varchar(64)
+        code: varchar(50)
+        category: varchar(16)
+        industry: varchar(16)
+        source: varchar(16)
+        region: varchar(64)
+        customer_owner: varchar(32)
+        sys_org_code: varchar(64)
+    }
+    
+    table(oss_custom_contact) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(custom_id): varchar(36)
+        name: varchar(32)
+        sex: varchar(32)
+        depart: varchar(32)
+        position: varchar(32)
+        role: varchar(32)
+        telephone: varchar(32)
+        cellphone: varchar(120)
+        mailbox: varchar(128)
+    }
+    
+    table(oss_customer_communicate_log) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(customer_id): varchar(36)
+        contact_id: varchar(36)
+        communicate_time: datetime
+        content: text
+        create_by: varchar(50)
+    }
+    
+    table(oss_customer_transfer) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(customer_id): varchar(36)
+        before_salesman: varchar(32)
+        salesman: varchar(32)
+        transfer_time: datetime
+    }
+    
+    table(oss_market_clue) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(customer_id): varchar(36)
+        clue_name: varchar(64)
+        clue_source: varchar(32)
+        salesman: varchar(32)
+        status: varchar(32)
+    }
+    
+    table(oss_market_followup) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(clue_id): varchar(36)
+        followup_content: text
+        followup_time: datetime
+        create_by: varchar(50)
+    }
+}
+
+' ==================== 项目管理 ====================
+package "项目管理" {
+    table(oss_pre_project) {
+        primary_key(id): varchar(36)
+        --
+        name: varchar(64)
+        code: varchar(32)
+        foreign_key(customer_id): varchar(32)
+        salesman: varchar(32)
+        contract_amount: varchar(10)
+        status: varchar(32)
+        market_clue_id: varchar(36)
+        is_project: tinyint
+        is_contract: tinyint
+    }
+    
+    table(oss_project) {
+        primary_key(id): varchar(36)
+        --
+        code: varchar(32)
+        name: varchar(64)
+        foreign_key(pre_code): varchar(32)
+        category: varchar(32)
+        cto_user: varchar(36)
+        manager: varchar(36)
+        salesman: varchar(32)
+        status: varchar(32)
+        foreign_key(contract_id): varchar(36)
+        customer: varchar(64)
+        contract_value: varchar(255)
+        progress: double(5,2)
+        is_change: varchar(10)
+    }
+    
+    table(oss_project_members) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        foreign_key(member_id): varchar(36)
+        member_name: varchar(32)
+        role: varchar(32)
+        is_outsourcing: tinyint
+    }
+    
+    table(oss_project_baseline_change) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        change_content: text
+        change_reason: varchar(255)
+        before_value: varchar(255)
+        after_value: varchar(255)
+    }
+    
+    table(oss_project_collection_amount) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        collection_amount: decimal(10,2)
+        collection_date: date
+        collection_remark: varchar(255)
+    }
+    
+    table(oss_project_datum) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        datum_name: varchar(64)
+        datum_type: varchar(32)
+        file_path: varchar(255)
+    }
+    
+    table(oss_project_ending) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        ending_content: text
+        ending_date: date
+        ending_status: varchar(32)
+    }
+    
+    table(oss_project_flow) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        flow_type: varchar(32)
+        flow_status: varchar(32)
+        approver: varchar(50)
+        opinion: varchar(255)
+    }
+    
+    table(oss_project_log) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        log_type: varchar(32)
+        log_content: text
+        create_by: varchar(50)
+        create_time: datetime
+    }
+    
+    table(oss_project_profit) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        estimated_income: decimal(10,2)
+        estimated_cost: decimal(10,2)
+        estimated_profit: decimal(10,2)
+        profit_rate: double(10,2)
+    }
+    
+    table(oss_project_sales) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        sales_amount: decimal(10,2)
+        sales_date: date
+        sales_type: varchar(32)
+    }
+    
+    table(oss_project_transfer) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        before_salesman: varchar(32)
+        after_salesman: varchar(32)
+        transfer_reason: varchar(255)
+        transfer_time: datetime
+    }
+    
+    table(oss_project_weekly) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        week_start: date
+        week_end: date
+        work_content: text
+        next_plan: text
+        create_by: varchar(50)
+    }
+}
+
+' ==================== 合同管理 ====================
+package "合同管理" {
+    table(oss_contract) {
+        primary_key(id): varchar(36)
+        --
+        name: varchar(200)
+        foreign_key(project_id): varchar(36)
+        code: varchar(32)
+        foreign_key(customer_id): varchar(64)
+        amount: double(10,2)
+        contract_type: varchar(32)
+        is_framework: varchar(10)
+        status: int(11)
+        file_status: varchar(32)
+        platform: varchar(32)
+        cooperation_id: varchar(36)
+    }
+    
+    table(oss_cooperation_costs) {
+        primary_key(id): varchar(36)
+        --
+        cooperation_code: varchar(50)
+        type: varchar(10)
+        content: varchar(500)
+        fee_amount: varchar(200)
+        unit_name: varchar(200)
+        project_name: varchar(200)
+        contract_amount: decimal(10,2)
+        status: int(10)
+    }
+}
+
+' ==================== 发票管理 ====================
+package "发票管理" {
+    table(oss_invoice) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(contract_id): varchar(36)
+        invoice_code: varchar(32)
+        invoice_no: varchar(32)
+        invoice_type: varchar(32)
+        amount: decimal(10,2)
+        tax_amount: decimal(10,2)
+        total_amount: decimal(10,2)
+        invoice_date: date
+        status: varchar(32)
+    }
+    
+    table(oss_invoice_detail) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(invoice_id): varchar(36)
+        project_name: varchar(200)
+        amount: decimal(10,2)
+        tax_rate: decimal(5,2)
+        tax_amount: decimal(10,2)
+    }
+}
+
+' ==================== 任务管理 ====================
+package "任务管理" {
+    table(oss_task) {
+        primary_key(id): varchar(36)
+        --
+        task_name: varchar(64)
+        foreign_key(project_id): varchar(36)
+        task_type: varchar(32)
+        assignee: varchar(32)
+        start_time: datetime
+        end_time: datetime
+        status: varchar(32)
+        priority: varchar(32)
+    }
+    
+    table(oss_task_flow) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(task_id): varchar(36)
+        flow_type: varchar(32)
+        approver: varchar(50)
+        opinion: varchar(255)
+        status: varchar(32)
+    }
+    
+    table(oss_ledger_task) {
+        primary_key(id): varchar(36)
+        --
+        task_name: varchar(64)
+        foreign_key(project_id): varchar(36)
+        foreign_key(config_id): varchar(36)
+        status: varchar(32)
+        create_by: varchar(50)
+    }
+    
+    table(oss_ledger_task_config) {
+        primary_key(id): varchar(36)
+        --
+        config_name: varchar(64)
+        task_type: varchar(32)
+        default_assignee: varchar(32)
+        reminder_days: int(11)
+    }
+    
+    table(oss_ledger_task_estimate) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(ledger_task_id): varchar(36)
+        estimate_content: text
+        estimate_hours: decimal(10,2)
+        estimate_date: date
+    }
+    
+    table(oss_ledger_task_record) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(ledger_task_id): varchar(36)
+        work_content: text
+        work_hours: decimal(10,2)
+        work_date: date
+        create_by: varchar(50)
+    }
+    
+    table(oss_ledger_task_report) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(ledger_task_id): varchar(36)
+        report_content: text
+        report_date: date
+        create_by: varchar(50)
+    }
+}
+
+' ==================== 售前资源管理 ====================
+package "售前资源管理" {
+    table(oss_apply_resources) {
+        primary_key(id): varchar(32)
+        --
+        project_type: varchar(10)
+        pre_sale_type: varchar(10)
+        foreign_key(pre_code): varchar(32)
+        pre_project: varchar(64)
+        pre_sale_expert: varchar(225)
+        sales_manager: varchar(50)
+        status: varchar(10)
+        approver: varchar(50)
+        rating: tinyint(1)
+        finish_time: datetime
+    }
+}
+
+' ==================== 培训管理 ====================
+package "培训管理" {
+    table(onl_oss_train) {
+        primary_key(id): varchar(36)
+        --
+        name: varchar(64)
+        train_pro_type: varchar(32)
+        class_start_date: date
+        lecturer: varchar(10)
+        trainee: int(11)
+        examinee: int(11)
+        examination_passer: int(11)
+        satisficing: double(10,2)
+        estimate: varchar(255)
+        proposal: varchar(255)
+    }
+    
+    table(oss_train) {
+        primary_key(id): varchar(36)
+        --
+        train_name: varchar(64)
+        train_type: varchar(32)
+        lecturer: varchar(32)
+        train_date: date
+        trainee_count: int(11)
+        foreign_key(project_id): varchar(36)
+    }
+    
+    table(oss_staff_cultivate) {
+        primary_key(id): varchar(36)
+        --
+        staff_name: varchar(32)
+        cultivate_type: varchar(32)
+        cultivate_content: text
+        cultivate_date: date
+        cultivate_result: varchar(255)
+    }
+}
+
+' ==================== 日程管理 ====================
+package "日程管理" {
+    table(oss_calendar) {
+        primary_key(id): varchar(36)
+        --
+        title: varchar(128)
+        priority: varchar(32)
+        start_time: datetime
+        end_time: datetime
+        all_day: int(10)
+        is_share: varchar(1)
+        planner: varchar(64)
+        submitter: varchar(64)
+        remark: text
+        org_id: varchar(36)
+        address: varchar(50)
+    }
+    
+    table(oss_depart_calendar) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(calendar_id): varchar(36)
+        org_id: varchar(36)
+        org_name: varchar(64)
+    }
+}
+
+' ==================== 硬件资产管理 ====================
+package "硬件资产管理" {
+    table(oss_device_info) {
+        primary_key(id): varchar(36)
+        --
+        device_name: varchar(64)
+        device_type: varchar(32)
+        device_model: varchar(64)
+        serial_no: varchar(64)
+        purchase_date: date
+        warranty_date: date
+        status: varchar(32)
+        user_id: varchar(36)
+    }
+    
+    table(oss_hardware_inquiry) {
+        primary_key(id): varchar(36)
+        --
+        inquiry_name: varchar(64)
+        foreign_key(project_id): varchar(36)
+        inquiry_date: date
+        status: varchar(32)
+        create_by: varchar(50)
+    }
+    
+    table(oss_hardware_inquiry_detail) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(inquiry_id): varchar(36)
+        device_name: varchar(64)
+        device_model: varchar(64)
+        quantity: int(11)
+        unit_price: decimal(10,2)
+        supplier: varchar(64)
+    }
+    
+    table(oss_file_manager) {
+        primary_key(id): varchar(36)
+        --
+        file_name: varchar(128)
+        file_path: varchar(255)
+        file_type: varchar(32)
+        file_size: bigint(20)
+        foreign_key(project_id): varchar(36)
+        create_by: varchar(50)
+    }
+}
+
+' ==================== 工作量管理 ====================
+package "工作量管理" {
+    table(oss_workload) {
+        primary_key(id): varchar(36)
+        --
+        foreign_key(project_id): varchar(36)
+        foreign_key(task_id): varchar(36)
+        work_date: date
+        work_hours: decimal(10,2)
+        work_content: text
+        create_by: varchar(50)
+    }
+}
+
+' ==================== 关系定义 ====================
+' 客户关系
+oss_customer "1" --> "0..*" oss_custom_contact : 拥有联系人
+oss_customer "1" --> "0..*" oss_customer_communicate_log : 沟通记录
+oss_customer "1" --> "0..*" oss_customer_transfer : 转移记录
+oss_customer "1" --> "0..*" oss_market_clue : 市场线索
+
+' 市场线索关系
+oss_market_clue "1" --> "0..*" oss_market_followup : 跟进记录
+oss_market_clue "1" --> "0..1" oss_pre_project : 转为预立项
+
+' 预立项关系
+oss_pre_project "1" --> "0..1" oss_project : 转为正式立项
+oss_pre_project "0..1" --> "0..*" oss_apply_resources : 售前资源申请
+
+' 项目关系
+oss_project "1" --> "0..*" oss_project_members : 项目成员
+oss_project "1" --> "0..*" oss_project_baseline_change : 基线变更
+oss_project "1" --> "0..*" oss_project_collection_amount : 回款记录
+oss_project "1" --> "0..*" oss_project_datum : 项目资料
+oss_project "1" --> "0..1" oss_project_ending : 结项信息
+oss_project "1" --> "0..*" oss_project_flow : 审批流程
+oss_project "1" --> "0..*" oss_project_log : 项目日志
+oss_project "1" --> "0..1" oss_project_profit : 利润分析
+oss_project "1" --> "0..*" oss_project_sales : 销售记录
+oss_project "1" --> "0..*" oss_project_transfer : 项目转移
+oss_project "1" --> "0..*" oss_project_weekly : 周报
+
+' 合同关系
+oss_contract "0..1" --> "0..*" oss_invoice : 发票
+oss_contract "0..1" --> "0..*" oss_cooperation_costs : 外部合作费用
+
+' 任务关系
+oss_task "1" --> "0..*" oss_task_flow : 任务流程
+oss_ledger_task_config "1" --> "0..*" oss_ledger_task : 台账任务
+oss_ledger_task "1" --> "0..*" oss_ledger_task_estimate : 评估记录
+oss_ledger_task "1" --> "0..*" oss_ledger_task_record : 工作记录
+oss_ledger_task "1" --> "0..*" oss_ledger_task_report : 报告
+
+' 硬件询价关系
+oss_hardware_inquiry "1" --> "0..*" oss_hardware_inquiry_detail : 询价明细
+
+' 发票关系
+oss_invoice "1" --> "0..*" oss_invoice_detail : 发票明细
+
+' 日程关系
+oss_calendar "1" --> "0..*" oss_depart_calendar : 部门日程
+
+' 用户与其他模块的关系
+sys_user "1" --> "0..*" oss_customer : 客户所有者
+sys_user "1" --> "0..*" oss_project : 项目经理/销售
+sys_user "1" --> "0..*" oss_pre_project : 销售经理
+sys_user "1" --> "0..*" oss_apply_resources : 售前专家
+sys_user "1" --> "0..*" oss_workload : 报工记录
+
+@enduml

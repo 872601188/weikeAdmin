@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}{{ project.name }} - 项目详情{% endblock %}
+{% block page_title %}项目详情{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- 项目基本信息 -->
+    <div class="bg-white rounded-xl shadow-sm p-8">
+        <div class="flex justify-between items-start mb-6">
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">{{ project.name }}</h2>
+                <p class="text-gray-500 mt-1">项目编码：{{ project.code }}</p>
+            </div>
+            <span class="px-4 py-2 text-sm rounded-full
+                {% if project.status == 'perform' %}bg-green-100 text-green-700
+                {% elif project.status == 'setting' %}bg-blue-100 text-blue-700
+                {% elif project.status == 'ending' or project.status == 'archive' %}bg-gray-100 text-gray-700
+                {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                {{ project.status }}
+            </span>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div>
+                <p class="text-sm text-gray-500">项目类型</p>
+                <p class="font-medium text-gray-800">
+                    {{ {'assess': '评估', 'consult': '咨询', 'train': '培训', 'develop': '研发', 'mixture': '混合'}.get(project.category, project.category) }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">客户名称</p>
+                <p class="font-medium text-gray-800">{{ project.customer or '-' }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">销售人员</p>
+                <p class="font-medium text-gray-800">
+                    {{ user_map.get(project.salesman, project.salesman) if project.salesman else '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">项目经理</p>
+                <p class="font-medium text-gray-800">
+                    {{ user_map.get(project.manager, project.manager) if project.manager else '-' }}
+                </p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">项目进度</p>
+                <div class="flex items-center">
+                    <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                        <div class="h-2 bg-blue-600 rounded-full" style="width: {{ project.progress }}%"></div>
+                    </div>
+                    <span class="text-sm text-gray-600">{{ project.progress }}%</span>
+                </div>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">开始时间</p>
+                <p class="font-medium text-gray-800">{{ project.start_date.strftime('%Y-%m-%d') if project.start_date else '-' }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">结束时间</p>
+                <p class="font-medium text-gray-800">{{ project.end_date.strftime('%Y-%m-%d') if project.end_date else '-' }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">创建时间</p>
+                <p class="font-medium text-gray-800">{{ project.create_time.strftime('%Y-%m-%d %H:%M') if project.create_time else '-' }}</p>
+            </div>
+        </div>
+        
+        {% if project.remark %}
+        <div class="mt-6 pt-6 border-t border-gray-200">
+            <p class="text-sm text-gray-500 mb-2">备注</p>
+            <p class="text-gray-700">{{ project.remark }}</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- 工作量统计 -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">工作量概览</h3>
+            <div class="grid grid-cols-2 gap-4">
+                <div class="p-4 bg-blue-50 rounded-lg">
+                    <p class="text-sm text-gray-500">总工时</p>
+                    <p class="text-2xl font-bold text-blue-600">
+                        {{ "%.1f"|format(workload_stats.total_hours|float) if workload_stats.total_hours else '0.0' }}h
+                    </p>
+                </div>
+                <div class="p-4 bg-green-50 rounded-lg">
+                    <p class="text-sm text-gray-500">报工记录</p>
+                    <p class="text-2xl font-bold text-green-600">
+                        {{ workload_stats.record_count if workload_stats.record_count else '0' }}条
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">参与人员</h3>
+            <div class="space-y-2 max-h-48 overflow-y-auto">
+                {% for member in member_workloads %}
+                <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                    <span class="font-medium text-gray-700">{{ member.user_name }}</span>
+                    <span class="text-gray-600">{{ "%.1f"|format(member.total_hours|float) }}h ({{ member.record_count }}条)</span>
+                </div>
+                {% else %}
+                <p class="text-gray-400 text-center py-4">暂无工作量记录</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- 详细报工记录 -->
+    <div id="workload" class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">
+            <i class="fas fa-list-alt mr-2 text-blue-600"></i>详细报工记录
+        </h3>
+        {% if workload_records %}
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">报工人员</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">报工日期</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">报工工时</th>
+                        <th class="px-4 py-3 text-right text-xs font-medium text-gray-500">确认工作量</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">工作内容</th>
+                        <th class="px-4 py-3 text-left text-xs font-medium text-gray-500">报工时间</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for record in workload_records %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-gray-800 font-medium">{{ record.Workload.get_creator_name() }}</td>
+                        <td class="px-4 py-3 text-gray-700">
+                            {{ record.Workload.work_date.strftime('%Y-%m-%d') if record.Workload.work_date else '-' }}
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                {{ record.Workload.get_apply_hours_display() }}h
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-right">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium {% if record.Workload.status == 'confirmed' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                {{ record.Workload.get_audit_hours_display() }}h
+                            </span>
+                        </td>
+                        <td class="px-4 py-3 text-gray-700 max-w-xs truncate" title="{{ record.Workload.content or record.Workload.description or '-' }}">{{ record.Workload.content or record.Workload.description or '-' }}</td>
+                        <td class="px-4 py-3 text-gray-500 text-sm">
+                            {{ record.Workload.create_time.strftime('%Y-%m-%d %H:%M') if record.Workload.create_time else '-' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-gray-500 py-8">
+            <i class="fas fa-inbox text-4xl mb-2"></i>
+            <p>暂无报工记录</p>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- 返回按钮 -->
+    <div class="flex justify-start">
+        <a href="{{ url_for('projects.index') }}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition">
+            <i class="fas fa-arrow-left mr-2"></i>返回列表
+        </a>
+    </div>
+</div>
+{% endblock %}

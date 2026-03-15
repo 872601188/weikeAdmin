@@ -1,0 +1,154 @@
+@startuml 报工系统数据库UML简化版
+
+skinparam packageStyle rectangle
+skinparam linetype ortho
+
+' 核心实体
+class "sys_user\n(用户表)" as User {
+  id: PK
+  username
+  realname
+  org_code
+  cost
+}
+
+class "oss_customer\n(客户表)" as Customer {
+  id: PK
+  name
+  category
+  industry
+  customer_owner: FK
+}
+
+class "oss_pre_project\n(预立项)" as PreProject {
+  id: PK
+  name
+  code
+  customer_id: FK
+  salesman: FK
+  is_project
+  is_contract
+}
+
+class "oss_project\n(正式立项)" as Project {
+  id: PK
+  code
+  name
+  pre_code: FK
+  contract_id: FK
+  manager: FK
+  salesman: FK
+  status
+  progress
+}
+
+class "oss_contract\n(合同)" as Contract {
+  id: PK
+  name
+  project_id: FK
+  customer_id: FK
+  amount
+  status
+}
+
+class "oss_task\n(任务)" as Task {
+  id: PK
+  task_name
+  project_id: FK
+  assignee: FK
+  status
+}
+
+class "oss_apply_resources\n(售前资源)" as PreSale {
+  id: PK
+  pre_code: FK
+  pre_sale_expert: FK
+  status
+}
+
+class "oss_invoice\n(发票)" as Invoice {
+  id: PK
+  contract_id: FK
+  amount
+  status
+}
+
+class "oss_calendar\n(日程)" as Calendar {
+  id: PK
+  title
+  planner: FK
+  start_time
+  end_time
+}
+
+class "oss_workload\n(工作量)" as Workload {
+  id: PK
+  project_id: FK
+  work_hours
+  create_by: FK
+}
+
+' 关系
+User --> Customer : 拥有/管理
+User --> PreProject : 销售经理
+User --> Project : 项目经理/销售
+User --> Task : 执行人
+User --> PreSale : 售前专家
+User --> Calendar : 计划人
+User --> Workload : 报工人
+
+Customer --> PreProject : 1:N
+PreProject --> Project : 1:1\n(预立项转正式)
+Project --> Contract : 1:N
+Contract --> Invoice : 1:N
+Project --> Task : 1:N
+PreProject --> PreSale : 1:N
+Project --> Workload : 1:N
+
+note right of User
+  **用户管理模块**
+  - 系统用户表
+  - 包含员工基本信息
+  - 部门编码(org_code)
+  - 成本系数(cost)
+end note
+
+note right of Customer
+  **CRM客户管理**
+  - 客户基本信息
+  - 联系人(oss_custom_contact)
+  - 沟通记录(oss_customer_communicate_log)
+  - 客户转移记录
+end note
+
+note right of PreProject
+  **预立项管理**
+  - 项目前期跟踪
+  - 关联市场线索
+  - 售前资源申请
+end note
+
+note right of Project
+  **项目立项管理**
+  - 正式项目信息
+  - 项目成员
+  - 项目周报
+  - 回款记录
+  - 利润分析
+end note
+
+note right of Contract
+  **合同管理**
+  - 合同基本信息
+  - 外部合作费用
+  - 发票管理
+end note
+
+note right of Task
+  **任务管理**
+  - 项目任务分配
+  - 台账任务
+  - 任务审批流程
+end note
+
+@enduml

@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block title %}项目工作量统计 - 项目管理系统{% endblock %}
+{% block page_title %}项目工作量统计{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- 筛选栏 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <form method="GET" action="{{ url_for('reports.project_workload') }}" class="flex flex-wrap gap-4 items-end">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">项目</label>
+                <select name="project_id" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none w-64">
+                    <option value="">全部项目</option>
+                    {% for p in projects %}
+                    <option value="{{ p.id }}" {% if selected_project == p.id %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">开始日期</label>
+                <input type="date" name="start_date" value="{{ start_date }}"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">结束日期</label>
+                <input type="date" name="end_date" value="{{ end_date }}"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+            </div>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition h-10">
+                <i class="fas fa-search mr-2"></i>查询
+            </button>
+            <a href="{{ url_for('reports.project_workload') }}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition h-10">
+                重置
+            </a>
+        </form>
+    </div>
+    
+    <!-- 汇总卡片 -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">项目数量</p>
+                    <h3 class="text-3xl font-bold text-blue-600">{{ project_summary|length }}</h3>
+                </div>
+                <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-folder-open text-2xl text-blue-600"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">参与人数</p>
+                    <h3 class="text-3xl font-bold text-green-600">{{ user_summary|length }}</h3>
+                </div>
+                <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-users text-2xl text-green-600"></i>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <p class="text-sm text-gray-500">总工时</p>
+                    <h3 class="text-3xl font-bold text-purple-600">{{ "%.1f"|format(user_summary|sum(attribute='total_hours')|float) }}h</h3>
+                </div>
+                <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center">
+                    <i class="fas fa-clock text-2xl text-purple-600"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 项目汇总 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">项目汇总</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">项目名称</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">总工时</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">报工记录</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">占比</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for p in project_summary %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-gray-800">{{ p.name }}</td>
+                        <td class="px-4 py-3 text-gray-700">{{ "%.1f"|format(p.total_hours|float) }}h</td>
+                        <td class="px-4 py-3 text-gray-700">{{ p.record_count }}条</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center">
+                                <div class="w-32 h-2 bg-gray-200 rounded-full mr-2">
+                                    {% set total = project_summary|sum(attribute='total_hours') %}
+                                    <div class="h-2 bg-blue-600 rounded-full" style="width: {{ (p.total_hours / total * 100)|round }}%"></div>
+                                </div>
+                                <span class="text-xs text-gray-600">{{ (p.total_hours / total * 100)|round }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-gray-400">暂无数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 人员汇总 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">人员汇总</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">姓名</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">总工时</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">报工记录</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">占比</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for u in user_summary %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-gray-800">{{ u.user_name }}</td>
+                        <td class="px-4 py-3 text-gray-700">{{ "%.1f"|format(u.total_hours|float) }}h</td>
+                        <td class="px-4 py-3 text-gray-700">{{ u.record_count }}条</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center">
+                                <div class="w-32 h-2 bg-gray-200 rounded-full mr-2">
+                                    {% set total = user_summary|sum(attribute='total_hours') %}
+                                    <div class="h-2 bg-green-600 rounded-full" style="width: {{ (u.total_hours / total * 100)|round }}%"></div>
+                                </div>
+                                <span class="text-xs text-gray-600">{{ (u.total_hours / total * 100)|round }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="px-4 py-8 text-center text-gray-400">暂无数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}仪表盘 - 项目管理系统{% endblock %}
+{% block page_title %}仪表盘{% endblock %}
+
+{% block content %}
+<!-- 概览卡片 -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- 总项目数 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500 mb-1">总项目数</p>
+                <h3 class="text-3xl font-bold text-gray-800">{{ total_projects }}</h3>
+            </div>
+            <div class="w-14 h-14 bg-blue-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-folder-open text-2xl text-blue-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+            <span class="text-green-600"><i class="fas fa-arrow-up mr-1"></i>{{ active_projects }}</span>
+            <span class="text-gray-400 ml-2">进行中</span>
+        </div>
+    </div>
+    
+    <!-- 本月新增项目 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500 mb-1">本月新增项目</p>
+                <h3 class="text-3xl font-bold text-gray-800">{{ new_projects_month }}</h3>
+            </div>
+            <div class="w-14 h-14 bg-green-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-plus-circle text-2xl text-green-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+            {% if project_mom > 0 %}
+            <span class="text-green-600"><i class="fas fa-arrow-up mr-1"></i>{{ "%.1f"|format(project_mom) }}%</span>
+            {% else %}
+            <span class="text-red-600"><i class="fas fa-arrow-down mr-1"></i>{{ "%.1f"|format(project_mom|abs) }}%</span>
+            {% endif %}
+            <span class="text-gray-400 ml-2">环比</span>
+            {% if project_yoy > 0 %}
+            <span class="text-green-600 ml-4"><i class="fas fa-arrow-up mr-1"></i>{{ "%.1f"|format(project_yoy) }}%</span>
+            {% else %}
+            <span class="text-red-600 ml-4"><i class="fas fa-arrow-down mr-1"></i>{{ "%.1f"|format(project_yoy|abs) }}%</span>
+            {% endif %}
+            <span class="text-gray-400 ml-2">同比</span>
+        </div>
+    </div>
+    
+    <!-- 本月收款 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500 mb-1">本月收款</p>
+                <h3 class="text-3xl font-bold text-gray-800">¥{{ "%.2f"|format(month_collections|float) }}</h3>
+            </div>
+            <div class="w-14 h-14 bg-purple-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-yen-sign text-2xl text-purple-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 text-sm text-gray-400">
+            <span>{{ now.strftime('%Y年%m月') }}</span>
+        </div>
+    </div>
+    
+    <!-- 本月工作量 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500 mb-1">本月工作量</p>
+                <h3 class="text-3xl font-bold text-gray-800">{{ "%.1f"|format(month_workload|float) }}</h3>
+            </div>
+            <div class="w-14 h-14 bg-orange-100 rounded-full flex items-center justify-center">
+                <i class="fas fa-clock text-2xl text-orange-600"></i>
+            </div>
+        </div>
+        <div class="mt-4 flex items-center text-sm">
+            <span class="text-blue-600"><i class="fas fa-calendar-week mr-1"></i>{{ "%.1f"|format(week_workload|float) }}</span>
+            <span class="text-gray-400 ml-2">本周</span>
+        </div>
+    </div>
+</div>
+
+<!-- 图表区域 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+    <!-- 项目趋势图 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">项目趋势（近6个月）</h3>
+        <canvas id="projectTrendChart" height="120"></canvas>
+    </div>
+    
+    <!-- 收款趋势图 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">收款趋势（近6个月）</h3>
+        <canvas id="collectionTrendChart" height="120"></canvas>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <!-- 项目类型分布 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">项目类型分布</h3>
+        <canvas id="categoryChart" height="200"></canvas>
+    </div>
+    
+    <!-- 项目状态分布 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">项目状态分布</h3>
+        <canvas id="statusChart" height="200"></canvas>
+    </div>
+    
+    <!-- 员工工作量排行 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">本月工作量排行</h3>
+        <div class="space-y-3">
+            {% for user in user_workload_rank[:5] %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div class="flex items-center">
+                    <span class="w-6 h-6 rounded-full {% if loop.index == 1 %}bg-yellow-100 text-yellow-600{% elif loop.index == 2 %}bg-gray-200 text-gray-600{% elif loop.index == 3 %}bg-orange-100 text-orange-600{% else %}bg-blue-100 text-blue-600{% endif %} text-xs flex items-center justify-center mr-3 font-medium">
+                        {{ loop.index }}
+                    </span>
+                    <span class="text-gray-700">{{ user.realname }}</span>
+                </div>
+                <span class="font-semibold text-gray-800">{{ "%.1f"|format(user.total_hours|float) }}h</span>
+            </div>
+            {% else %}
+            <p class="text-gray-400 text-center py-4">暂无数据</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- 最近活动 -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- 最近项目 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-gray-800">最近项目</h3>
+            <a href="{{ url_for('projects.index') }}" class="text-blue-600 hover:text-blue-800 text-sm">查看全部</a>
+        </div>
+        <div class="space-y-3">
+            {% for project in recent_projects %}
+            <div class="flex items-center justify-between p-3 border border-gray-100 rounded-lg hover:bg-gray-50">
+                <div>
+                    <p class="font-medium text-gray-800">{{ project.name }}</p>
+                    <p class="text-sm text-gray-500">{{ project.code }}</p>
+                </div>
+                <span class="px-2 py-1 text-xs rounded-full
+                    {% if project.status == 'perform' %}bg-green-100 text-green-700
+                    {% elif project.status == 'setting' %}bg-blue-100 text-blue-700
+                    {% elif project.status == 'ending' %}bg-gray-100 text-gray-700
+                    {% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                    {{ project.status }}
+                </span>
+            </div>
+            {% else %}
+            <p class="text-gray-400 text-center py-4">暂无项目</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- 最近收款 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">最近收款</h3>
+        <div class="space-y-3">
+            {% for collection in recent_collections %}
+            <div class="flex items-center justify-between p-3 border border-gray-100 rounded-lg hover:bg-gray-50">
+                <div>
+                    <p class="font-medium text-gray-800">{{ collection.project_name }}</p>
+                    <p class="text-sm text-gray-500">{{ collection.ProjectCollection.collection_time.strftime('%Y-%m-%d') if collection.ProjectCollection.collection_time else '-' }}</p>
+                </div>
+                <span class="font-semibold text-green-600">
+                    +¥{{ "%.2f"|format(collection.ProjectCollection.collection_amount|float) }}
+                </span>
+            </div>
+            {% else %}
+            <p class="text-gray-400 text-center py-4">暂无收款记录</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// 项目趋势图
+const projectTrendCtx = document.getElementById('projectTrendChart').getContext('2d');
+new Chart(projectTrendCtx, {
+    type: 'line',
+    data: {
+        labels: {{ months|tojson }},
+        datasets: [{
+            label: '新增项目',
+            data: {{ project_trend|tojson }},
+            borderColor: 'rgb(59, 130, 246)',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            tension: 0.4,
+            fill: true
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+
+// 收款趋势图
+const collectionTrendCtx = document.getElementById('collectionTrendChart').getContext('2d');
+new Chart(collectionTrendCtx, {
+    type: 'bar',
+    data: {
+        labels: {{ months|tojson }},
+        datasets: [{
+            label: '收款金额',
+            data: {{ collection_trend|tojson }},
+            backgroundColor: 'rgba(147, 51, 234, 0.8)',
+            borderRadius: 4
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true } }
+    }
+});
+
+// 项目类型分布
+const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+const categoryLabels = {{ category_stats|map(attribute='category')|list|tojson }};
+const categoryData = {{ category_stats|map(attribute='count')|list|tojson }};
+new Chart(categoryCtx, {
+    type: 'doughnut',
+    data: {
+        labels: categoryLabels.map(l => {
+            const map = {'assess': '评估', 'consult': '咨询', 'train': '培训', 'develop': '研发', 'mixture': '混合'};
+            return map[l] || l;
+        }),
+        datasets: [{
+            data: categoryData,
+            backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+
+// 项目状态分布
+const statusCtx = document.getElementById('statusChart').getContext('2d');
+const statusLabels = {{ status_stats|map(attribute='status')|list|tojson }};
+const statusData = {{ status_stats|map(attribute='count')|list|tojson }};
+new Chart(statusCtx, {
+    type: 'pie',
+    data: {
+        labels: statusLabels,
+        datasets: [{
+            data: statusData,
+            backgroundColor: ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#6B7280']
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+</script>
+{% endblock %}

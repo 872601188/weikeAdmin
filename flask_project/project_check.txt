@@ -1,0 +1,72 @@
+=== 项目数据检查 ===
+
+ID: d61df33da9a34e75aff59b95e8948aa1
+Code: PRE-20260314-0001
+Name: 中海油售前交流
+Category: assess
+Status: setting
+Customer: None
+---
+ID: 9c13fc91fdd148a8822a16d55f8d3748
+Code: PRE-20260314-0002
+Name: 2023年中铁财务软件造价评估服务项目
+Category: consult
+Status: setting
+Customer: None
+---
+ID: 4cf39f43cc4c410f8c934b4f45ac40e3
+Code: PRE-20260314-0003
+Name: 山西长治中医院评估项目售前交流 时间9月22日上午10：00
+Category: consult
+Status: setting
+Customer: None
+---
+ID: 4f41d71e47b34b76aedccd10034ab1e5
+Code: PRE-20260314-0004
+Name: 新奥集团评估交流
+Category: consult
+Status: setting
+Customer: None
+---
+ID: 833e65ed30104bdaa5d80d6854e584cf
+Code: PRE-20260314-0005
+Name: 2023年ZJ黑龙江省交投国际数字科技有限公司信息化项目造价评估
+Category: consult
+Status: setting
+Customer: None
+---
+ID: fd3d31b22b194570844581cc66d79e92
+Code: PRE-20260314-0006
+Name: 2023年江苏省战略与发展研究中心三方评估项目
+Category: consult
+Status: setting
+Customer: None
+---
+ID: 3c5cc13fbf1448b5b0b35c94a7574b9f
+Code: PRE-20260314-0007
+Name: 2023年四川烟草造价咨询项目
+Category: assess
+Status: setting
+Customer: None
+---
+ID: 0fa3edad40a6481eb972aa3188aa2461
+Code: PRE-20260314-0008
+Name: ZJ2023年交通银行IT项目咨询服务
+Category: assess
+Status: setting
+Customer: None
+---
+ID: aecc1ccab3f74c86bdbf1ab6272270a1
+Code: PRE-20260314-0009
+Name: 2023年ZJ济南科金信息技术有限公司信息化项目评估
+Category: consult
+Status: setting
+Customer: None
+---
+ID: 07bcbd0aa48a4179b5fc8c2e60ec8421
+Code: PRE-20260314-0010
+Name: 廊坊银行，第一次售前交流，暂定本周五（10月27日）线上
+Category: consult
+Status: setting
+Customer: None
+---

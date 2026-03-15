@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ user.realname }} - 工作量详情{% endblock %}
+
+{% block page_title %}{{ user.realname }} - 工作量详情{% endblock %}
+
+{% block content %}
+<!-- 返回按钮和筛选 -->
+<div class="bg-white rounded-lg shadow mb-6">
+    <div class="p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <a href="{{ url_for('reports.weekly') }}" class="inline-flex items-center text-blue-600 hover:text-blue-800">
+                <i class="fas fa-arrow-left mr-2"></i>返回周报表
+            </a>
+            
+            <!-- 日期筛选 -->
+            <form method="GET" class="flex flex-wrap items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <label class="text-sm text-gray-600">开始日期:</label>
+                    <input type="date" name="start_date" value="{{ start_date }}"
+                           class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <div class="flex items-center gap-2">
+                    <label class="text-sm text-gray-600">结束日期:</label>
+                    <input type="date" name="end_date" value="{{ end_date }}"
+                           class="border border-gray-300 rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700 transition">
+                    <i class="fas fa-search mr-2"></i>查询
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- 统计概览 -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-blue-100 text-blue-600">
+                <i class="fas fa-user text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-500">员工姓名</p>
+                <p class="text-lg font-semibold">{{ user.realname }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-green-100 text-green-600">
+                <i class="fas fa-clock text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-500">总工时</p>
+                <p class="text-lg font-semibold">{{ total_hours }}h</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-yellow-100 text-yellow-600">
+                <i class="fas fa-list text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-500">报工条数</p>
+                <p class="text-lg font-semibold">{{ total_records }}条</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow p-6">
+        <div class="flex items-center">
+            <div class="p-3 rounded-full bg-purple-100 text-purple-600">
+                <i class="fas fa-project-diagram text-xl"></i>
+            </div>
+            <div class="ml-4">
+                <p class="text-sm text-gray-500">参与项目</p>
+                <p class="text-lg font-semibold">{{ project_summary|length }}个</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 详细记录 -->
+<div class="bg-white rounded-lg shadow">
+    <div class="px-6 py-4 border-b border-gray-200">
+        <h3 class="text-lg font-semibold text-gray-800">
+            <i class="fas fa-list-alt mr-2 text-blue-600"></i>详细报工记录
+        </h3>
+    </div>
+    <div class="p-6">
+        {% if workload_records %}
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">报工日期</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">项目名称</th>
+                        <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase">工时</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">工作内容</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">创建时间</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200">
+                    {% for record in workload_records %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                            {{ record.Workload.work_date.strftime('%Y-%m-%d') }}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ record.project_name }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500 text-right">
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-100 text-blue-800">
+                                {{ record.Workload.work_hours }}h
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 text-sm text-gray-500">{{ record.Workload.description or '-' }}</td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                            {{ record.Workload.create_time.strftime('%Y-%m-%d %H:%M') if record.Workload.create_time else '-' }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center text-gray-500 py-8">
+            <i class="fas fa-inbox text-4xl mb-2"></i>
+            <p>暂无报工记录</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

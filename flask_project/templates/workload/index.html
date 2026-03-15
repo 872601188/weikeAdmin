@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}工作量管理 - 项目管理系统{% endblock %}
+{% block page_title %}工作量管理{% endblock %}
+
+{% block content %}
+<div class="bg-white rounded-xl shadow-sm">
+    <!-- 工具栏 -->
+    <div class="p-6 border-b border-gray-200">
+        <div class="flex flex-wrap gap-4 justify-between items-center">
+            <form method="GET" action="{{ url_for('workload.index') }}" class="flex flex-wrap gap-4">
+                <select name="project_id" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                    <option value="">全部项目</option>
+                    {% for p in projects %}
+                    <option value="{{ p.id }}" {% if project_id == p.id %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="date" name="start_date" value="{{ start_date }}"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                <span class="text-gray-500 self-center">至</span>
+                <input type="date" name="end_date" value="{{ end_date }}"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    <i class="fas fa-search mr-2"></i>搜索
+                </button>
+            </form>
+            <a href="{{ url_for('workload.create') }}" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+                <i class="fas fa-plus mr-2"></i>添加工作量
+            </a>
+        </div>
+    </div>
+    
+    <!-- 工作量列表 -->
+    <div class="overflow-x-auto">
+        <table class="w-full">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">日期</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">项目</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">报工人员</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">报工工时</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">确认工作量</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">状态</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">工作内容</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">创建时间</th>
+                    <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase">操作</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for wl in workloads %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-gray-700">{{ wl.work_date.strftime('%Y-%m-%d') if wl.work_date else '-' }}</td>
+                    <td class="px-6 py-4 text-gray-800 font-medium">{{ wl.project.name if wl.project else '-' }}</td>
+                    <td class="px-6 py-4 text-gray-700">{{ wl.get_creator_name() }}</td>
+                    <td class="px-6 py-4 text-gray-700">{{ wl.get_apply_hours_display() }}h</td>
+                    <td class="px-6 py-4 text-gray-700">
+                        <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium {% if wl.status == 'confirmed' %}bg-green-100 text-green-800{% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                            {{ wl.get_audit_hours_display() }}h
+                        </span>
+                    </td>
+                    <td class="px-6 py-4 text-gray-700">
+                        {% if wl.status == 'confirmed' %}
+                        <span class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-700">已确认</span>
+                        {% else %}
+                        <span class="px-2 py-1 text-xs rounded-full bg-yellow-100 text-yellow-700">待确认</span>
+                        {% endif %}
+                    </td>
+                    <td class="px-6 py-4 text-gray-700 max-w-xs truncate" title="{{ wl.content or wl.description or '' }}">{{ wl.content or wl.description or '-' }}</td>
+                    <td class="px-6 py-4 text-gray-500 text-sm">{{ wl.create_time.strftime('%Y-%m-%d %H:%M') if wl.create_time else '-' }}</td>
+                    <td class="px-6 py-4">
+                        <div class="flex space-x-2">
+                            <a href="{{ url_for('workload.edit', workload_id=wl.id) }}" class="text-blue-600 hover:text-blue-800" title="编辑">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('workload.delete', workload_id=wl.id) }}" class="inline" 
+                                  onsubmit="return confirm('确定要删除这条工作量记录吗？')">
+                                <button type="submit" class="text-red-600 hover:text-red-800" title="删除">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                        <i class="fas fa-inbox text-4xl mb-2"></i>
+                        <p>暂无工作量记录</p>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    
+    <!-- 分页 -->
+    {% if pagination and pagination.pages > 1 %}
+    <div class="p-6 border-t border-gray-200">
+        <div class="flex justify-center space-x-2">
+            {% if pagination.has_prev %}
+            <a href="{{ url_for('workload.index', page=pagination.prev_num, project_id=project_id, start_date=start_date, end_date=end_date) }}" 
+               class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">上一页</a>
+            {% endif %}
+            {% for page in pagination.iter_pages() %}
+                {% if page %}
+                    {% if page == pagination.page %}
+                    <span class="px-4 py-2 bg-blue-600 text-white rounded-lg">{{ page }}</span>
+                    {% else %}
+                    <a href="{{ url_for('workload.index', page=page, project_id=project_id, start_date=start_date, end_date=end_date) }}" 
+                       class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">{{ page }}</a>
+                    {% endif %}
+                {% else %}
+                    <span class="px-4 py-2 text-gray-400">...</span>
+                {% endif %}
+            {% endfor %}
+            {% if pagination.has_next %}
+            <a href="{{ url_for('workload.index', page=pagination.next_num, project_id=project_id, start_date=start_date, end_date=end_date) }}" 
+               class="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50">下一页</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

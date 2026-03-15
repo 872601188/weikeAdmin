@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}周工作量报表 - 项目管理系统{% endblock %}
+{% block page_title %}周工作量报表{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- 筛选栏 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <form method="GET" action="{{ url_for('reports.weekly') }}" class="flex flex-wrap gap-4 items-end">
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">年份</label>
+                <input type="number" name="year" value="{{ year }}" min="2020" max="2030"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none w-32">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">周次</label>
+                <input type="number" name="week" value="{{ week }}" min="1" max="53"
+                       class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none w-32">
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">人员</label>
+                <select name="user_id" class="px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none w-48">
+                    <option value="">全部人员</option>
+                    {% for u in users %}
+                    <option value="{{ u.id }}" {% if selected_user == u.id %}selected{% endif %}>{{ u.realname }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition h-10">
+                <i class="fas fa-search mr-2"></i>查询
+            </button>
+            <a href="{{ url_for('reports.weekly') }}" class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition h-10">
+                重置
+            </a>
+        </form>
+        <div class="mt-4 text-sm text-gray-500">
+            统计周期：{{ week_start.strftime('%Y-%m-%d') }} 至 {{ week_end.strftime('%Y-%m-%d') }}
+        </div>
+    </div>
+    
+    <!-- 人员汇总 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">人员工作量汇总</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">排名</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">姓名</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">总工时</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">报工条数</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">日均工时</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for user in user_summary %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3">
+                            {% if loop.index <= 3 %}
+                            <span class="w-6 h-6 rounded-full {% if loop.index == 1 %}bg-yellow-100 text-yellow-600{% elif loop.index == 2 %}bg-gray-200 text-gray-600{% else %}bg-orange-100 text-orange-600{% endif %} text-xs flex items-center justify-center font-medium">
+                                {{ loop.index }}
+                            </span>
+                            {% else %}
+                            <span class="text-gray-400">{{ loop.index }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 py-3 font-medium text-gray-800">
+                            <a href="{{ url_for('reports.employee_detail', user_id=user.user_id, start_date=week_start.strftime('%Y-%m-%d'), end_date=week_end.strftime('%Y-%m-%d')) }}" 
+                               class="text-blue-600 hover:text-blue-800 hover:underline">
+                                {{ user.user_name }}
+                            </a>
+                        </td>
+                        <td class="px-4 py-3 text-gray-700">{{ "%.1f"|format(user.total_hours|float) }}h</td>
+                        <td class="px-4 py-3 text-gray-700">{{ user.record_count }}条</td>
+                        <td class="px-4 py-3 text-gray-700">{{ "%.1f"|format(user.total_hours|float / 5) }}h</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-gray-400">暂无数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 项目汇总 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">项目工作量汇总</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">排名</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">项目名称</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">总工时</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">报工条数</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">占比</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for project in project_summary %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-gray-500">{{ loop.index }}</td>
+                        <td class="px-4 py-3 font-medium text-gray-800">{{ project.project_name }}</td>
+                        <td class="px-4 py-3 text-gray-700">{{ "%.1f"|format(project.total_hours|float) }}h</td>
+                        <td class="px-4 py-3 text-gray-700">{{ project.record_count }}条</td>
+                        <td class="px-4 py-3">
+                            <div class="flex items-center">
+                                <div class="w-24 h-2 bg-gray-200 rounded-full mr-2">
+                                    <div class="h-2 bg-blue-600 rounded-full" style="width: {{ (project.total_hours / project_summary|sum(attribute='total_hours') * 100)|round }}%"></div>
+                                </div>
+                                <span class="text-xs text-gray-600">{{ (project.total_hours / project_summary|sum(attribute='total_hours') * 100)|round }}%</span>
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="px-4 py-8 text-center text-gray-400">暂无数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

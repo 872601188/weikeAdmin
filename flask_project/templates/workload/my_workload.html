@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}我的工作量 - 项目管理系统{% endblock %}
+{% block page_title %}我的工作量{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- 月度汇总 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">月度工作量统计</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">月份</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">总工时</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">报工条数</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for item in monthly_summary %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-gray-800">{{ item.month }}</td>
+                        <td class="px-4 py-3 text-gray-700">{{ "%.1f"|format(item.total_hours|float) }}h</td>
+                        <td class="px-4 py-3 text-gray-700">{{ item.record_count }}条</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="px-4 py-8 text-center text-gray-400">暂无数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 项目汇总 -->
+    <div class="bg-white rounded-xl shadow-sm p-6">
+        <h3 class="text-lg font-semibold text-gray-800 mb-4">按项目统计</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">项目名称</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">总工时</th>
+                        <th class="px-4 py-3 text-left text-sm font-medium text-gray-500">报工条数</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for item in project_summary %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 font-medium text-gray-800">{{ item.name }}</td>
+                        <td class="px-4 py-3 text-gray-700">{{ "%.1f"|format(item.total_hours|float) }}h</td>
+                        <td class="px-4 py-3 text-gray-700">{{ item.record_count }}条</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3" class="px-4 py-8 text-center text-gray-400">暂无数据</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    
+    <!-- 操作按钮 -->
+    <div class="flex justify-center space-x-4">
+        <a href="{{ url_for('workload.index') }}" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+            查看所有工作量
+        </a>
+        <a href="{{ url_for('workload.create') }}" class="px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition">
+            添加工作量
+        </a>
+    </div>
+</div>
+{% endblock %}
